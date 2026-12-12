@@ -1,7 +1,6 @@
 # Skills and MCP management draft
 
-Proposed for v0.4. The existing instruction sync and skill profiles keep their
-current behavior. The commands below are design examples.
+v0.4 implements user inventory and create-only imports. See the [CLI guide](../README.md#inventory-and-selective-imports-v04). Version ordering, updates, deployment, plugin ownership and credential references remain design goals.
 
 ## Install normally, adopt selectively
 

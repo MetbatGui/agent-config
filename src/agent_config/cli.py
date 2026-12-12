@@ -1,6 +1,7 @@
 import argparse
 from pathlib import Path
 
+from .assets import run_assets
 from .skills import run_skills
 from .sync import sync
 
@@ -16,10 +17,23 @@ def main():
     use = skills.add_parser("use")
     use.add_argument("profile")
     use.add_argument("--dry-run", action="store_true")
+    commands.add_parser("scan")
+    commands.add_parser("apply")
+    for name in ("plan", "import"):
+        command = commands.add_parser(name)
+        nargs = "?" if name == "plan" else None
+        command.add_argument("kind", choices=("skill", "mcp"), nargs=nargs)
+        command.add_argument("name", nargs=nargs)
+        command.add_argument("--from", dest="owner")
     args = parser.parse_args()
+    if args.command == "plan" and (args.kind or args.owner) and not args.name:
+        parser.error("Select both KIND and NAME")
     apply = args.command == "sync" and not args.dry_run
     mode = "diff" if args.command == "sync" else args.command
     try:
+        if args.command in ("scan", "plan", "import", "apply"):
+            run_assets(args, Path.home())
+            return 0
         if args.command == "skills":
             run_skills(args.action, getattr(args, "profile", None), getattr(args, "dry_run", False))
             return 0

@@ -22,6 +22,36 @@ still previews by default and accepts `--apply`. Start a new session after sync.
 Doctor checks the files and links locally. It exits 0 when synced, 1 for pending
 changes and 2 for invalid configuration, conflicts or filesystem errors.
 
+## Inventory and selective imports (v0.4)
+
+Run from the checkout. Scan reads direct user skills and the user MCP tables
+in `~/.claude.json` and the configured Codex directory's `config.toml`.
+It runs offline and does not launch servers. Use the source labels from scan.
+
+```sh
+uv run agent-config scan
+uv run agent-config plan
+uv run agent-config plan skill sample --from claude
+uv run agent-config apply
+uv run agent-config import mcp local-server --from codex
+```
+
+Replace sample names with your own. A named plan saves one selection and
+its content fingerprint locally. Bare plan lists candidates and any saved
+selection. Apply rechecks that selection. Import copies a single item directly.
+Both operations are create-only. Repeating an identical import is a no-op.
+Different content requires review. Timestamps never determine a winner.
+
+- Skills go to `agents/skills/<name>/`. Use `library/<name>` in a profile to share.
+- MCP definitions go to `agents/mcp/<name>.json`. They are not registered
+  or started automatically. Review arguments and URLs locally before import.
+  Headers, environment values, common credential flags, URL queries and
+  unsupported settings trigger review. Arbitrary embedded secrets cannot
+  be detected reliably.
+- The Git-ignored `agents/state/import.json` stores the last selected plan.
+  Hidden directories, synced bundles and managed links are skipped. Other
+  symlinks require review. Plugin catalogs and project configs are out of scope.
+
 ## Share skills by task
 
 Run `uv run agent-config skills list` to see user-installed skill folders.

@@ -135,3 +135,5 @@ The first four principles draw on [the community summary of Karpathy's coding ob
 ## Design drafts
 
 [Selective skill and MCP imports, including plugin ownership](docs/asset-management.md)
+
+[v0.5 draft — Change tracking, updates and recovery](docs/updates.md)

@@ -17,6 +17,8 @@ def load_agents(config, home):
         raise ValueError("Expected [agents.<name>] in config.toml")
     used = {config.resolve(), config.with_name("AGENTS.md").resolve()}
     for name, entry in agents.items():
+        if not name or Path(name).name != name or name == "..":
+            raise ValueError(f"Invalid agent name: {name}")
         if not isinstance(entry, dict):
             raise ValueError(f"{name}: expected a table")
         enabled = entry.get("enabled", True)

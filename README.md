@@ -31,7 +31,22 @@ changes and 2 for invalid configuration, conflicts or filesystem errors.
 | Gemini (disabled by default) | ~/.gemini/AGENTS.md | GEMINI.md → AGENTS.md |
 
 Use an absolute directory or a path starting with `~/`. Each alias lives beside
-its target. Keep private instructions outside the markers in the local file.
+its target. The first sync imports existing private rules into
+`agents/<name>/private.md` in this checkout. The entire `agents/` directory is
+Git-ignored. Back it up separately if you move machines.
+
+Edit `AGENTS.md` for shared rules and e.g. `agents/claude/private.md` for
+Claude-only rules. An empty file adds nothing. Include the heading in the
+private file, as shown in [the example](examples/private.md). Run
+`uv run agent-config diff` and then `uv run agent-config sync` to deploy.
+
+Each agent's local `.deployed` stores a checksum. If a deployed private rule
+changes independently, sync stops. Merge the intended private changes into
+the central file until it matches the deployed private section, then sync.
+Keep any imported `<!-- shared-agents:insert -->` placeholder to preserve
+legacy rules above the shared block.
+
+Example deployment
 
 ```markdown
 <!-- shared-agents:start -->
@@ -46,7 +61,7 @@ Local preferences
 When only CLAUDE.md exists, sync copies its contents to AGENTS.md, saves the
 original as a local CLAUDE.md.*.bak, and replaces CLAUDE.md with a relative
 link. Existing leading Claude preferences move below the shared block on first
-migration. Changes outside an existing target's markers stay in place.
+migration. Subsequent updates use the central private file.
 
 Conflicting files, unexpected links and malformed markers stop preflight before
 writes. Files are replaced individually. After an interrupted migration,

@@ -1,6 +1,6 @@
 # Skills and MCP management draft
 
-v0.4 implements user inventory and create-only imports. See the [CLI guide](../README.md#inventory-and-selective-imports-v04). Version ordering, updates, deployment, plugin ownership and credential references remain design goals.
+v0.4 implements user inventory and create-only imports. See the [CLI guide](../README.md#inventory-and-selective-imports-v04). See [v0.5](updates.md) for selective updates and deployment. Plugin ownership and credential references remain design goals.
 
 ## Install normally, adopt selectively
 

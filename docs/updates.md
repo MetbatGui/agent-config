@@ -1,6 +1,6 @@
-# v0.5 draft — Review changes before updating
+# v0.5 — Review changes before updating
 
-Status: proposed. The commands and output below describe a future release.
+The examples below use sample asset names and plan IDs.
 
 After a client updates a skill, answer three questions locally. What changed?
 Which copy changed? Can the selected destination be replaced without losing
@@ -23,13 +23,13 @@ Modified        SKILL.md
 Added           references/tests.md
 Also visible    codex via profile link
 Backup          required
-Plan            7fa91bde
+Plan            7fa91bde57c58091
 ```
 
 ```sh
-uv run agent-config apply --plan 7fa91bde
+uv run agent-config apply --plan 7fa91bde57c58091
 uv run agent-config history skill statistics
-uv run agent-config restore --backup 92b15eac
+uv run agent-config restore --backup 7fa91bde57c58091
 ```
 
 Restore creates a reviewable plan. Apply it by its own ID. With no arguments,
@@ -90,7 +90,25 @@ credentials and file contents from logs and plans.
    success. Restore the backup on failure only if the target still matches the
    attempted write. Stop for review if a third party changed it.
 
-## Delivery order and acceptance
+## Scope and limitations
+
+- A baseline is keyed by asset kind, folder or server name and client in the
+  current checkout. Inspect source changes before adopting an untracked pair.
+- Version comparison uses matching SKILL.md metadata.source values and
+  PEP 440 metadata.version values. Git evidence requires tracked, clean files
+  with the same remote and relative directory. Ignored library snapshots
+  generally lack Git evidence. No network lookup occurs.
+- History and plans live in agents/state/tracking.json. Keep this local.
+  Backup directories contain the actual prior skill or normalized server
+  entry. Protect the checkout and retain backups as long as needed.
+- The lock serializes cooperating CLI transfers. Close other editors during
+  apply. Retry the same plan ID after an interruption. Automatic recovery
+  requires the endpoints to remain readable. There is no automatic deletion
+  of a new destination.
+- Claude JSON is reserialized. Codex TOML preserves unrelated settings.
+  Only the narrow registration format supported by import can be transferred.
+
+## Acceptance checks
 
 1. Read-only comparison and migration. Test equal, missing, one-sided,
    divergent and untracked copies, including a second client with an older baseline.

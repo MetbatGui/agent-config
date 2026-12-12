@@ -1,8 +1,8 @@
 # agent-config
 
 Share global instructions across coding agents while keeping each agent's
-private rules local. Python 3.13+, uv, and a filesystem supporting symlinks
-and hard links are required. No runtime dependencies.
+private rules local. Use Python 3.13+ and uv on Linux. The filesystem must support symlinks,
+hard links and renameat2 for atomic skill replacements. uv installs the locked dependencies.
 
 ## Run from this checkout
 
@@ -51,6 +51,32 @@ Different content requires review. Timestamps never determine a winner.
 - The Git-ignored `agents/state/import.json` stores the last selected plan.
   Hidden directories, synced bundles and managed links are skipped. Other
   symlinks require review. Plugin catalogs and project configs are out of scope.
+
+## Review and update (v0.5)
+
+After importing an asset, scan compares each client with its last verified
+match. For an identical pair imported before v0.5, repeat the import once to
+record that baseline. A missing or independently edited copy requires review.
+Use an explicit direction for every update.
+
+```sh
+uv run agent-config plan skill sample --from claude --to library
+uv run agent-config apply --plan PLAN_ID
+uv run agent-config history skill sample
+uv run agent-config restore --backup BACKUP_ID
+uv run agent-config apply --plan RESTORE_PLAN_ID
+```
+
+Replace the IDs with the values printed by the preceding commands. Restore
+previews a new operation. A backup exists only for a replaced destination.
+To deploy a previously imported registration, use
+`uv run agent-config plan mcp local-server --from library --to codex`
+and review the changed fields before applying its ID.
+
+Plans with IDs are independent of the create-only selection used by bare
+`apply`. Review the actual source before approving an untracked replacement.
+An updated skill may immediately affect clients using links. The plan lists
+their names. See [comparison and recovery](docs/updates.md) for limitations.
 
 ## Share skills by task
 
@@ -132,8 +158,8 @@ Run `uv run --locked python -m unittest discover -s tests -v` for isolated tests
 
 The first four principles draw on [the community summary of Karpathy's coding observations](https://github.com/multica-ai/andrej-karpathy-skills).
 
-## Design drafts
+## Design notes
 
 [Selective skill and MCP imports, including plugin ownership](docs/asset-management.md)
 
-[v0.5 draft — Change tracking, updates and recovery](docs/updates.md)
+[v0.5 — Change tracking, updates and recovery](docs/updates.md)

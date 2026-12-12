@@ -101,3 +101,7 @@ agent in config.toml and replace the symlink with the saved backup.
 Run `uv run --locked python -m unittest discover -s tests -v` for isolated tests.
 
 The first four principles draw on [the community summary of Karpathy's coding observations](https://github.com/multica-ai/andrej-karpathy-skills).
+
+## Design drafts
+
+[Selective skill and MCP imports, including plugin ownership](docs/asset-management.md)

@@ -1,0 +1,6 @@
+# Copy to agents/skills.toml and adjust names to match skills list.
+[profiles.study]
+claude = ["codex/study-notes"]
+
+[profiles.research]
+codex = ["claude/data-analysis"]

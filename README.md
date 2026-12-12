@@ -17,10 +17,40 @@ uv run --locked agent-config sync
 uv run --locked agent-config doctor
 ```
 
-Only `sync` without `--dry-run` writes agent files. The old `sync.py` command
+For instructions, only `sync` without `--dry-run` writes agent files. The old `sync.py` command
 still previews by default and accepts `--apply`. Start a new session after sync.
 Doctor checks the files and links locally. It exits 0 when synced, 1 for pending
 changes and 2 for invalid configuration, conflicts or filesystem errors.
+
+## Share skills by task
+
+Run `uv run agent-config skills list` to see user-installed skill folders.
+Copy [the profile example](examples/skills.toml) to `agents/skills.toml` and
+replace the sample names with entries from the list. Each profile maps
+a destination client to a list of `source/folder-name` strings.
+
+```sh
+uv run agent-config skills use research --dry-run
+uv run agent-config skills use research
+uv run agent-config skills use default
+```
+
+A switch affects future sessions across projects. Each profile replaces the
+previous set of shared links. The built-in empty default removes links owned
+by this checkout. Original installations stay available in their own client.
+The source folder stays in place so updates are visible through the link.
+
+| Source | Directory |
+| --- | --- |
+| codex | ~/.agents/skills |
+| codex-install | ~/.codex/skills |
+| claude | ~/.claude/skills |
+| library | agents/skills in this checkout |
+
+Only direct children containing SKILL.md are listed. Hidden folders and
+Claude's synced directory are skipped. Review client-specific tools and
+scripts before sharing. Profile definitions and link records under agents/
+stay local. Switch to default before moving this checkout.
 
 ## Files and migration
 

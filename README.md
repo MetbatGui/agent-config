@@ -39,6 +39,6 @@ The script checks both files for malformed markers and target symlinks before
 writing. Each file is replaced atomically. If the second write fails, fix the
 cause and rerun the command to finish syncing.
 
-Run `uv run --locked python -m unittest` to exercise the sync in temporary directories.
+Run `uv run --locked python -m unittest discover -s tests -v` to exercise the sync in temporary directories.
 
 The first four principles draw on [Karpathy's coding guidelines as summarized by the community](https://github.com/multica-ai/andrej-karpathy-skills).

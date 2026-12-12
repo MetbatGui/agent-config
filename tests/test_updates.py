@@ -161,6 +161,8 @@ class Updates(unittest.TestCase):
         link = self.home / ".agents/skills/demo"
         link.parent.mkdir(parents=True)
         link.symlink_to(self.central.parent)
+        self.assertIn("linked", self.invoke("scan"))
+        self.assertNotIn("review", self.invoke("scan"))
         self.local.write_text("next")
         report = self.invoke("plan", kind="skill", name="demo", owner="claude", to="library")
         self.assertIn("Linked consumer: codex", report)

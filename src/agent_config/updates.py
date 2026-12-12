@@ -135,6 +135,9 @@ class Tracker:
             other = central.get(key, Asset(*key, "library", destination(self.root, *key)))
             base = self.baseline(*key, asset.owner)
             status = compare(asset, other, base)
+            if (asset.kind == "skill" and asset.reason == "linked" and other.digest
+                    and asset.path.exists() and asset.path.samefile(other.path)):
+                status = "linked"
             if key not in central and (other.path.exists() or other.path.is_symlink()):
                 status = "review"
             yield asset, status

@@ -4,7 +4,7 @@ from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from sync import END, START, sync
+from agent_config.sync import END, START, sync
 
 
 class SyncTests(unittest.TestCase):
@@ -17,16 +17,16 @@ class SyncTests(unittest.TestCase):
 
     def test_preview_then_apply_twice(self):
         self.claude.write_text("@local.md")
-        sync(self.home, False)
+        self.assertTrue(sync(self.home))
         self.assertFalse(self.codex.exists())
         self.assertEqual(self.claude.read_text(), "@local.md")
         sync(self.home, True)
         block = self.codex.read_text()
         self.assertIn(START, block)
         self.assertIn(END, block)
-        expected = "@local.md\n\n" + block
+        expected = block + "\n# Private\n\n@local.md"
         self.assertEqual(self.claude.read_text(), expected)
-        sync(self.home, True)
+        self.assertFalse(sync(self.home, True))
         self.assertEqual(self.claude.read_text(), expected)
 
     def test_replace_only_marked_content(self):
@@ -37,6 +37,6 @@ class SyncTests(unittest.TestCase):
     def test_invalid_second_target_prevents_first_write(self):
         for broken in (START, END, f"{END}\n{START}", f"{START}\n{START}\n{END}"):
             self.claude.write_text(broken)
-            with self.assertRaises(SystemExit):
+            with self.assertRaises(ValueError):
                 sync(self.home, True)
             self.assertFalse(self.codex.exists())

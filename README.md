@@ -1,44 +1,58 @@
 # agent-config
 
-Keep one set of working agreements across Codex and Claude Code. Edit the Korean
-[AGENTS.md](AGENTS.md) template, preview a unified diff, then apply it to both
-global instruction files. Each client keeps its own commands and preferences.
+Share global instructions across coding agents while keeping each agent's
+private rules local. Python 3.13+, uv, and a filesystem supporting symlinks
+and hard links are required. No runtime dependencies.
 
-## Try it
+## Run from this checkout
 
-From this directory with uv and Python 3.13 or newer, preview the changes first.
-The diff may display private lines from your local configuration.
+Edit [AGENTS.md](AGENTS.md) and enable your clients in [config.toml](config.toml).
+Review the diff locally because it can include private instructions.
 
 ```sh
-uv run --locked sync.py
-uv run --locked sync.py --apply
-uv run --locked sync.py
+uv run --locked agent-config status
+uv run --locked agent-config diff
+uv run --locked agent-config sync --dry-run
+uv run --locked agent-config sync
+uv run --locked agent-config doctor
 ```
 
-The last command prints `변경 없음` (no changes). Start a new agent session to
-use the updated instructions.
+Only `sync` without `--dry-run` writes agent files. The old `sync.py` command
+still previews by default and accepts `--apply`. Start a new session after sync.
+Doctor checks the files and links locally. It exits 0 when synced, 1 for pending
+changes and 2 for invalid configuration, conflicts or filesystem errors.
 
-## What changes
+## Files and migration
 
-On first use the script creates missing files or appends a marked block to
-`~/.codex/AGENTS.md` and `~/.claude/CLAUDE.md`. For example, a Claude-specific
-import stays above the shared block.
+| Agent | Managed file | Relative symlink |
+| --- | --- | --- |
+| Codex | ~/.codex/AGENTS.md | none |
+| Claude Code | ~/.claude/AGENTS.md | CLAUDE.md → AGENTS.md |
+| Gemini (disabled by default) | ~/.gemini/AGENTS.md | GEMINI.md → AGENTS.md |
+
+Use an absolute directory or a path starting with `~/`. Each alias lives beside
+its target. Keep private instructions outside the markers in the local file.
 
 ```markdown
-@RTK.md
-
 <!-- shared-agents:start -->
-Your shared instructions
+Shared instructions
 <!-- shared-agents:end -->
+
+# Private
+
+Local preferences
 ```
 
-Edit shared rules in the repository. Edits inside the destination markers
-are overwritten on the next apply. Keep local rules outside the markers.
+When only CLAUDE.md exists, sync copies its contents to AGENTS.md, saves the
+original as a local CLAUDE.md.*.bak, and replaces CLAUDE.md with a relative
+link. Existing leading Claude preferences move below the shared block on first
+migration. Changes outside an existing target's markers stay in place.
 
-The script checks both files for malformed markers and target symlinks before
-writing. Each file is replaced atomically. If the second write fails, fix the
-cause and rerun the command to finish syncing.
+Conflicting files, unexpected links and malformed markers stop preflight before
+writes. Files are replaced individually. After an interrupted migration,
+inspect the diff and rerun sync. To roll back a Claude migration, disable the
+agent in config.toml and replace the symlink with the saved backup.
 
-Run `uv run --locked python -m unittest discover -s tests -v` to exercise the sync in temporary directories.
+Run `uv run --locked python -m unittest discover -s tests -v` for isolated tests.
 
-The first four principles draw on [Karpathy's coding guidelines as summarized by the community](https://github.com/multica-ai/andrej-karpathy-skills).
+The first four principles draw on [the community summary of Karpathy's coding observations](https://github.com/multica-ai/andrej-karpathy-skills).

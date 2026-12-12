@@ -1,0 +1,16 @@
+[agents.codex]
+enabled = true
+directory = "~/.codex"
+instructions = "AGENTS.md"
+
+[agents.claude]
+enabled = true
+directory = "~/.claude"
+instructions = "AGENTS.md"
+aliases = ["CLAUDE.md"]
+
+[agents.gemini]
+enabled = false
+directory = "~/.gemini"
+instructions = "AGENTS.md"
+aliases = ["GEMINI.md"]
